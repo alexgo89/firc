@@ -338,6 +338,10 @@ int sc_aead_seal(struct sc_aead *k, const unsigned char nonce[12],
     return rc == 0 ? 0 : SC_ECRYPTO;
 }
 
+#ifdef FIRC_MIPSEL_ASM
+#include "mipsel_aead.h"
+#endif
+
 int sc_aead_open(struct sc_aead *k, const unsigned char nonce[12],
                  const void *aad, size_t aad_n, unsigned char *buf, size_t n,
                  const unsigned char tag[16]) {
@@ -345,6 +349,10 @@ int sc_aead_open(struct sc_aead *k, const unsigned char nonce[12],
     if (n > UINT32_MAX || aad_n > UINT32_MAX) return SC_EINVAL;
     if (k->alg == SC_CHACHA20_POLY1305) {
         struct chachapoly *cp = (struct chachapoly *)k->st;
+#ifdef FIRC_MIPSEL_ASM
+        if (aad_n == 5 && n >= 4096 && n <= 16640 && nonce && aad && buf && tag)
+            return mipsel_open(&cp->chacha, nonce, aad, buf, (word32)n, tag);
+#endif
         rc = wc_ChaCha20Poly1305_Decrypt_ex(&cp->chacha, &cp->poly, buf, buf, (word32)n, nonce,
                                             tag, aad, (word32)aad_n);
         if (rc == WC_NO_ERR_TRACE(MAC_CMP_FAILED_E)) return SC_EAUTH;

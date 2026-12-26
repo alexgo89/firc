@@ -88,6 +88,9 @@ for f in $(wolfssl_c_files) $ASMFILES; do
     # SSE4.1 is withheld on purpose: the compiler DOES emit its instructions when vectorizing
     # ordinary code, and the file would then crash on a CPU without it.
     [ -n "$ASMDEF" ] && [ "$f" = wolfcrypt/src/aes.c ] && extra=-maes
+    case " $CFLAGS " in
+        *" -DFIRC_MIPSEL_ASM "*) [ "$f" != wolfcrypt/src/chacha.c ] || extra=-funroll-loops ;;
+    esac
     # shellcheck disable=SC2086
     if ! $CC $CFLAGS $extra $DEFS -I"$HERE" -I"$SRC" \
             -c "$SRC/$f" -o "$o" 2>"$o.err"; then

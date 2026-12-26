@@ -83,6 +83,10 @@ struct tls13 {
     struct fm_link *fm;
     const struct tls13_io *io;
     int ready;
+#ifdef FIRC_MIPSEL_ASM
+    /* Align the first ciphertext following a five-byte record header. */
+    unsigned char rbuf_pad[3];
+#endif
     /* Read buffer: take everything the socket has in one call and assemble records from here.
      * Without it each record cost several system calls and a wait for the rest of it
      * (16,000 reads a second of 600 bytes, 80% of loop time inside reads). The price is 16 KB
